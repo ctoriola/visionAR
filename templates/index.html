@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VisionAR - Accessible Computer Vision</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+    
+    <!-- Accessibility: Proper meta tags and semantic HTML -->
+    <meta name="description" content="VisionAR - Real-time object detection with augmented reality overlay for accessibility">
+    <meta name="theme-color" content="#4CAF50">
+</head>
+<body>
+    <!-- Skip to main content link for screen readers -->
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+    
+    <!-- Header with application title -->
+    <header role="banner">
+        <div class="container">
+            <h1 class="app-title">
+                <span class="icon" aria-hidden="true">👁️</span>
+                VisionAR
+            </h1>
+            <p class="subtitle">Accessible Computer Vision with AR Overlay</p>
+        </div>
+    </header>
+
+    <!-- Main content area -->
+    <main id="main-content" role="main">
+        <div class="container main-layout">
+            
+            <!-- Status indicator -->
+            <div class="status-bar" role="status" aria-live="polite">
+                <div class="status-item">
+                    <span class="status-label">Detection:</span>
+                    <span id="detection-status" class="status-value">Inactive</span>
+                </div>
+                <div class="status-item">
+                    <span class="status-label">Objects Found:</span>
+                    <span id="object-count" class="status-value">0</span>
+                </div>
+            </div>
+
+            <!-- Video display area with AR overlay -->
+            <div class="video-container" role="region" aria-label="Video feed with object detection">
+                <img id="video-feed" 
+                     src="{{ url_for('video_feed') }}" 
+                     alt="Live video feed with object detection overlay"
+                     class="video-feed">
+                
+                <!-- AR overlay canvas for additional graphics -->
+                <canvas id="ar-overlay" class="ar-overlay" aria-hidden="true"></canvas>
+                
+                <!-- Loading indicator -->
+                <div id="loading-indicator" class="loading-indicator" aria-hidden="true">
+                    <div class="spinner"></div>
+                    <p>Initializing camera...</p>
+                </div>
+            </div>
+
+            <!-- Control panel with large, accessible buttons -->
+            <div class="control-panel" role="region" aria-label="Control panel">
+                <div class="button-group">
+                    <!-- Start Detection Button -->
+                    <button id="start-btn" 
+                            class="btn btn-primary btn-large"
+                            aria-label="Start object detection"
+                            title="Start detecting objects (Keyboard: S)">
+                        <span class="btn-icon" aria-hidden="true">▶️</span>
+                        <span class="btn-text">Start Detection</span>
+                        <span class="btn-shortcut" aria-hidden="true">(S)</span>
+                    </button>
+
+                    <!-- Stop Detection Button -->
+                    <button id="stop-btn" 
+                            class="btn btn-danger btn-large"
+                            aria-label="Stop object detection"
+                            title="Stop detecting objects (Keyboard: X)"
+                            disabled>
+                        <span class="btn-icon" aria-hidden="true">⏹️</span>
+                        <span class="btn-text">Stop Detection</span>
+                        <span class="btn-shortcut" aria-hidden="true">(X)</span>
+                    </button>
+
+                    <!-- Announce Objects Button -->
+                    <button id="speak-btn" 
+                            class="btn btn-info btn-large"
+                            aria-label="Announce detected objects"
+                            title="Speak detected objects aloud (Keyboard: A)">
+                        <span class="btn-icon" aria-hidden="true">🔊</span>
+                        <span class="btn-text">Announce Objects</span>
+                        <span class="btn-shortcut" aria-hidden="true">(A)</span>
+                    </button>
+                </div>
+
+                <!-- Settings toggle -->
+                <div class="settings-section">
+                    <button id="settings-toggle" 
+                            class="btn btn-secondary"
+                            aria-expanded="false"
+                            aria-controls="settings-panel"
+                            title="Toggle settings panel (Keyboard: T)">
+                        <span class="btn-icon" aria-hidden="true">⚙️</span>
+                        <span class="btn-text">Settings</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Settings Panel (collapsible) -->
+            <div id="settings-panel" class="settings-panel" hidden>
+                <h2>Accessibility Settings</h2>
+                
+                <div class="setting-item">
+                    <label for="auto-announce">
+                        <input type="checkbox" id="auto-announce" name="auto-announce">
+                        Auto-announce new objects
+                    </label>
+                    <p class="setting-description">Automatically speak when new objects are detected</p>
+                </div>
+
+                <div class="setting-item">
+                    <label for="high-contrast">
+                        <input type="checkbox" id="high-contrast" name="high-contrast">
+                        High contrast mode
+                    </label>
+                    <p class="setting-description">Increase contrast for better visibility</p>
+                </div>
+
+                <div class="setting-item">
+                    <label for="large-text">
+                        <input type="checkbox" id="large-text" name="large-text">
+                        Extra large text
+                    </label>
+                    <p class="setting-description">Increase text size throughout the interface</p>
+                </div>
+
+                <div class="setting-item">
+                    <label for="confidence-threshold">
+                        Confidence Threshold: <span id="confidence-value">50%</span>
+                    </label>
+                    <input type="range" 
+                           id="confidence-threshold" 
+                           name="confidence-threshold"
+                           min="10" 
+                           max="90" 
+                           value="50"
+                           aria-label="Detection confidence threshold"
+                           aria-valuemin="10"
+                           aria-valuemax="90"
+                           aria-valuenow="50">
+                    <p class="setting-description">Minimum confidence level for object detection</p>
+                </div>
+            </div>
+
+            <!-- Detected Objects List -->
+            <div class="detections-panel" role="region" aria-label="Detected objects list">
+                <h2>Detected Objects</h2>
+                <div id="detections-list" class="detections-list" aria-live="polite">
+                    <p class="empty-state">No objects detected yet. Click "Start Detection" to begin.</p>
+                </div>
+            </div>
+
+            <!-- Keyboard shortcuts help -->
+            <details class="help-section">
+                <summary class="help-toggle">
+                    <span class="icon" aria-hidden="true">⌨️</span>
+                    Keyboard Shortcuts
+                </summary>
+                <div class="help-content">
+                    <ul class="shortcuts-list">
+                        <li><kbd>S</kbd> - Start detection</li>
+                        <li><kbd>X</kbd> - Stop detection</li>
+                        <li><kbd>A</kbd> - Announce detected objects</li>
+                        <li><kbd>T</kbd> - Toggle settings panel</li>
+                        <li><kbd>H</kbd> - Toggle help</li>
+                        <li><kbd>Esc</kbd> - Close panels</li>
+                    </ul>
+                </div>
+            </details>
+
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer role="contentinfo">
+        <div class="container">
+            <p>&copy; 2024 VisionAR - Built for Accessibility</p>
+            <p class="footer-note">
+                <span aria-hidden="true">♿</span>
+                Designed with accessibility-first principles
+            </p>
+        </div>
+    </footer>
+
+    <!-- Toast notification for user feedback -->
+    <div id="toast" class="toast" role="alert" aria-live="assertive" aria-atomic="true" hidden>
+        <span id="toast-message"></span>
+    </div>
+
+    <!-- Load JavaScript -->
+    <script src="{{ url_for('static', filename='scripts.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,18 @@
+# VisionAR - Accessibility-focused Computer Vision Web Application
+# Core web framework
+Flask==3.0.0
+Flask-CORS==4.0.0
+
+# Computer vision and object detection
+opencv-python
+numpy
+
+# Lightweight object detection (YOLOv5 via ultralytics)
+ultralytics==8.0.196
+
+# Text-to-speech for audio feedback
+pyttsx3==2.90
+gTTS==2.4.0
+
+# Additional utilities
+python-dotenv==1.0.0
